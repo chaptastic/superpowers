@@ -8,6 +8,7 @@ Use this template when dispatching a code quality reviewer subagent.
 
 ```
 Task tool (general-purpose):
+  model: [REQUIRED — most capable (Opus tier). Quality review reasons about maintainability; don't cheap out. Set explicitly; do not inherit.]
   Use template at requesting-code-review/code-reviewer.md
 
   DESCRIPTION: [task summary, from implementer's report]

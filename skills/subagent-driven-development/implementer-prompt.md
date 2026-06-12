@@ -2,8 +2,11 @@
 
 Use this template when dispatching an implementer subagent.
 
+**Set `model` first.** Choose the tier from the task's complexity (see SKILL.md "Model Selection") *before* writing the prompt. If you omit it, the subagent inherits your model — usually too expensive for a well-specified implementation task.
+
 ```
 Task tool (general-purpose):
+  model: [REQUIRED — fast/cheap (Haiku) for mechanical 1-2 file tasks, standard (Sonnet) for integration, most-capable (Opus) for design judgment. Do not omit; do not inherit.]
   description: "Implement Task N: [task name]"
   prompt: |
     You are implementing Task N: [task name]

@@ -88,18 +88,20 @@ digraph process {
 
 ## Model Selection
 
+**The Task/Agent tool inherits the controller's model unless you set the `model` parameter explicitly.** Inheriting is the wrong default here: it makes every subagent as expensive as your coordination model and ignores the task's actual difficulty. **Set `model` on every dispatch.** Each prompt template has a `model:` slot — never leave it blank, and choose the tier *before* you fill in the rest of the dispatch.
+
 Use the least powerful model that can handle each role to conserve cost and increase speed.
 
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+**Implementer — match the model to task complexity:**
+- Touches 1-2 files with a complete, mechanical spec → fast, cheap model (Haiku tier). Most well-specified implementation tasks land here.
+- Touches multiple files with integration concerns, pattern matching, or debugging → standard model (Sonnet tier).
+- Requires design judgment or broad codebase understanding → most capable model (Opus tier).
 
-**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
+**Spec reviewer and code quality reviewer — always the most capable model (Opus tier).** Review is adversarial judgment: the spec reviewer must catch what the implementer missed or over-built, and the quality reviewer must reason about maintainability. A cheap reviewer rubber-stamps — don't cheap out here.
 
-**Architecture, design, and review tasks**: use the most capable available model.
+**Escalation:** When an implementer returns BLOCKED because the task needs more reasoning, re-dispatch with a more capable model (see Handling Implementer Status).
 
-**Task complexity signals:**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+Tier names (Haiku/Sonnet/Opus) are the Claude families; on other harnesses substitute the equivalent fast / standard / most-capable model. The point is the same: pick deliberately, set it explicitly.
 
 ## Handling Implementer Status
 
@@ -237,6 +239,7 @@ Done!
 
 **Never:**
 - Start implementation on main/master branch without explicit user consent
+- **Dispatch a subagent without setting the `model` parameter** — it silently inherits your model. Pick the tier per Model Selection on every dispatch.
 - Skip reviews (spec compliance OR code quality)
 - Proceed with unfixed issues
 - Dispatch multiple implementation subagents in parallel (conflicts)
